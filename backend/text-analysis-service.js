@@ -1,5 +1,9 @@
+/**
+ * Text emotional analysis: Groq LLM (primary) + heuristic validation layer + crisis safety overrides.
+ */
 const Groq = require("groq-sdk");
 const { analyzeCrisisSafety, enrichSafetyForRisk } = require("./crisis-safety-service");
+const { refineGroqAnalysis } = require("./text-heuristic-validation");
 
 const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
 const GROQ_TIMEOUT_MS = Number(process.env.GROQ_TIMEOUT_MS) || 15_000;
@@ -220,7 +224,7 @@ function validateGroqPayload(raw = {}) {
   };
 }
 
-function applyCrisisOverrides(validated, text) {
+function applyCrisisSafetyOverrides(validated, text) {
   const safety = analyzeCrisisSafety(text, {
     sentiment: validated.sentiment,
     stress: validated.stress,
@@ -266,6 +270,12 @@ function applyCrisisOverrides(validated, text) {
   };
 }
 
+/** Groq output → heuristic confidence refinement → deterministic crisis overrides. */
+function finalizeAnalysis(validated, text) {
+  const refined = refineGroqAnalysis(validated, text);
+  return applyCrisisSafetyOverrides(refined, text);
+}
+
 function buildEmptyTextResponse() {
   const safety = analyzeCrisisSafety("");
 
@@ -300,7 +310,7 @@ function buildFallbackResponse(text, reason = "unknown") {
     primaryEmotionKey: "neutral",
   });
 
-  return applyCrisisOverrides(validated, text);
+  return finalizeAnalysis(validated, text);
 }
 
 async function callGroq(text) {
@@ -309,33 +319,39 @@ async function callGroq(text) {
     throw new Error("GROQ_API_KEY is not configured.");
   }
 
-  const completionPromise = client.chat.completions.create({
-    model: GROQ_MODEL,
-    temperature: GROQ_TEMPERATURE,
-    response_format: { type: "json_object" },
-    messages: [
-      { role: "system", content: buildSystemPrompt() },
-      {
-        role: "user",
-        content: `Analyze this emotional check-in and return only JSON:\n\n${text}`,
-      },
-    ],
-  });
+  let timeoutId;
 
-  const timeoutPromise = new Promise((_, reject) => {
-    setTimeout(() => {
-      reject(new Error(`Groq request timed out after ${GROQ_TIMEOUT_MS}ms.`));
-    }, GROQ_TIMEOUT_MS);
-  });
+  try {
+    const completionPromise = client.chat.completions.create({
+      model: GROQ_MODEL,
+      temperature: GROQ_TEMPERATURE,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: buildSystemPrompt() },
+        {
+          role: "user",
+          content: `Analyze this emotional check-in and return only JSON:\n\n${text}`,
+        },
+      ],
+    });
 
-  const completion = await Promise.race([completionPromise, timeoutPromise]);
-  const content = completion?.choices?.[0]?.message?.content;
+    const timeoutPromise = new Promise((_, reject) => {
+      timeoutId = setTimeout(() => {
+        reject(new Error(`Groq request timed out after ${GROQ_TIMEOUT_MS}ms.`));
+      }, GROQ_TIMEOUT_MS);
+    });
 
-  if (!content) {
-    throw new Error("Groq returned an empty completion.");
+    const completion = await Promise.race([completionPromise, timeoutPromise]);
+    const content = completion?.choices?.[0]?.message?.content;
+
+    if (!content) {
+      throw new Error("Groq returned an empty completion.");
+    }
+
+    return content;
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  return content;
 }
 
 async function analyzeText(text) {
@@ -354,7 +370,7 @@ async function analyzeText(text) {
     }
 
     const validated = validateGroqPayload(parsed);
-    return applyCrisisOverrides(validated, normalizedText);
+    return finalizeAnalysis(validated, normalizedText);
   } catch (error) {
     console.error("[text-analysis] Groq analysis failed:", error.message || error);
     return buildFallbackResponse(normalizedText, "groq-error");

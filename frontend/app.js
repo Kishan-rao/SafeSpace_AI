@@ -56,6 +56,7 @@ const emotionSpectrumNote = document.getElementById("emotionSpectrumNote");
 const heroMoodLabel = document.getElementById("heroMoodLabel");
 const heroStressScore = document.getElementById("heroStressScore");
 const heroSummary = document.getElementById("heroSummary");
+const metricStressLevel = document.getElementById("metricStressLevel");
 const metricSentiment = document.getElementById("metricSentiment");
 const metricRisk = document.getElementById("metricRisk");
 const authStateLabel = document.getElementById("authStateLabel");
@@ -80,6 +81,7 @@ const chips = [...document.querySelectorAll(".chip-row .chip")];
 let cameraStream = null;
 let faceApiReady = false;
 let latestExpressionScores = null;
+let analysisRequestCounter = 0;
 const expressionApiUrl = "/api/expression/analyze";
 const expressionHealthUrl = "/api/expression/health";
 const textAnalysisApiUrl = "/api/text/analyze";
@@ -1050,15 +1052,18 @@ function buildEmotionSpectrum(emotionSignals = {}) {
 
   const total = entries.reduce((sum, entry) => sum + entry.rawScore, 0);
 
-  return entries.map((entry) => {
-    const probability = total > 0 ? (entry.rawScore / total) * 100 : 0;
-    return {
-      ...entry,
-      probability: Number(probability.toFixed(1)),
-      intensity: getIntensityLabel(probability),
-      signal: "Backend",
-    };
-  });
+  return entries
+    .map((entry) => {
+      const probability = total > 0 ? (entry.rawScore / total) * 100 : 0;
+      return {
+        ...entry,
+        probability: Number(probability.toFixed(1)),
+        intensity: getIntensityLabel(probability),
+        signal: "Backend",
+      };
+    })
+    .filter((entry) => entry.key !== "neutral" || entry.probability >= 12)
+    .sort((left, right) => right.probability - left.probability);
 }
 
 function renderEmotionSpectrum(spectrum, hasFaceSignal) {
@@ -1180,28 +1185,66 @@ function renderRecommendations(cards) {
     .join("");
 }
 
+function getStressLevelLabel(stress) {
+  if (stress >= 70) {
+    return "High";
+  }
+  if (stress >= 40) {
+    return "Moderate";
+  }
+  return "Low";
+}
+
+function getSentimentLabel(sentiment) {
+  if (sentiment >= 60) {
+    return "Positive";
+  }
+  if (sentiment >= 35) {
+    return "Mixed";
+  }
+  return "Negative";
+}
+
 function updateHero(result, expressionLabel) {
+  const stressScore = Math.round(result.stress);
+
   heroMoodLabel.textContent = result.emotion;
-  heroStressScore.textContent = `${Math.round(result.stress)}%`;
+  heroStressScore.textContent = `${stressScore}%`;
   heroSummary.textContent = `${result.response} Facial cue: ${expressionLabel}.`;
-  metricSentiment.textContent =
-    result.sentiment >= 60 ? "Positive" : result.sentiment >= 35 ? "Mixed" : "Negative";
+  metricStressLevel.textContent = getStressLevelLabel(stressScore);
+  metricSentiment.textContent = getSentimentLabel(result.sentiment);
   metricRisk.textContent = result.risk;
 }
 
 async function applyAnalysis(expressionLabel = "Not captured yet", shouldTrack = false) {
+  const requestId = (analysisRequestCounter += 1);
+  const inputText = emotionInput.value;
+
   supportResponse.textContent = "Analyzing your check-in with the hosted NLP service...";
+  dominantEmotion.textContent = "Analyzing...";
+  sentimentScore.textContent = "-- / 100";
+  stressIndex.textContent = "-- / 100";
+  supportMode.textContent = "Analyzing";
+  renderEmotionSpectrumResetState("loading");
 
   let result;
   try {
-    result = await analyzeTextOnServer(emotionInput.value);
+    result = await analyzeTextOnServer(inputText);
   } catch (error) {
+    if (requestId !== analysisRequestCounter) {
+      return;
+    }
+
     console.error("Text analysis failed:", error);
     supportResponse.textContent = getErrorMessage(
       error,
       "The text-analysis service is currently unavailable. Please try again after the backend is running."
     );
     renderCrisisSafety(null);
+    return;
+  }
+
+  if (requestId !== analysisRequestCounter) {
     return;
   }
 
@@ -1216,7 +1259,7 @@ async function applyAnalysis(expressionLabel = "Not captured yet", shouldTrack =
 
   if (shouldTrack) {
     try {
-      await saveCheckinToServer(result, emotionInput.value, expressionLabel);
+      await saveCheckinToServer(result, inputText, expressionLabel);
     } catch (error) {
       console.error("Check-in could not be saved:", error);
       supportResponse.textContent = `${result.response} ${getErrorMessage(
@@ -1227,6 +1270,10 @@ async function applyAnalysis(expressionLabel = "Not captured yet", shouldTrack =
     if (!authToken) {
       supportResponse.textContent = `${result.response} Sign in to save this check-in to your personal history.`;
     }
+  }
+
+  if (requestId !== analysisRequestCounter) {
+    return;
   }
 
   renderSentimentTrend();

@@ -57,21 +57,28 @@
               Sign in to save your check-ins, mood history, and personalized trend data securely.
             </p>
             <div class="hero-score">
-              <span id="heroMoodLabel">Balanced</span>
-              <strong id="heroStressScore">34%</strong>
+              <span id="heroMoodLabel">Awaiting check-in</span>
+              <strong class="stress-score">
+                <span id="heroStressScore">--</span>
+                <small>Stress</small>
+              </strong>
             </div>
             <p id="heroSummary">
-              Your check-ins, tone, and facial cues are used to estimate how supported you may
-              need to feel right now.
+              Run a check-in below to view the detailed text analysis, recommendations, and safety
+              summary. This snapshot stays idle until live support signals are connected.
             </p>
             <div class="hero-metrics">
               <div>
+                <span>Stress level</span>
+                <strong id="metricStressLevel">Not analyzed</strong>
+              </div>
+              <div>
                 <span>Sentiment</span>
-                <strong id="metricSentiment">Neutral</strong>
+                <strong id="metricSentiment">Not analyzed</strong>
               </div>
               <div>
                 <span>Distress risk</span>
-                <strong id="metricRisk">Low</strong>
+                <strong id="metricRisk">Not analyzed</strong>
               </div>
             </div>
           </aside>
