@@ -1,3 +1,22 @@
+<<<<<<< HEAD
 node_modules/
 .env
 data/
+=======
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment secrets
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+>>>>>>> 0c4a20319d70f34128e825cd1abba2adba835eea
