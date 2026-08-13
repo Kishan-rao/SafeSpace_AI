@@ -1,66 +1,30 @@
-import React from 'react';
-import { Panel } from './Panel';
+const moods = [
+  'I feel calm and steady today.',
+  'I feel anxious and overstimulated.',
+  'I feel tired, low, and disconnected.',
+  'I feel hopeful but still under pressure.',
+];
 
-export interface MoodOption {
-  emoji: string;
-  label: string;
-  text: string;
-}
-
-interface MoodSelectorProps {
+type MoodSelectorProps = {
   onSelect: (text: string) => void;
-}
+};
 
-export const MoodSelector: React.FC<MoodSelectorProps> = ({ onSelect }) => {
-  const moods: MoodOption[] = [
-    { emoji: '😊', label: 'Happy', text: "I'm feeling really positive, happy, and balanced today." },
-    { emoji: '😟', label: 'Anxious', text: "I'm feeling a bit anxious and worried about things right now." },
-    { emoji: '😔', label: 'Sad', text: "I'm feeling quite low, sad, and disconnected today." },
-    { emoji: '😤', label: 'Stressed', text: "I'm feeling very stressed, overwhelmed, and under pressure." },
-    { emoji: '😌', label: 'Calm', text: "I'm feeling calm, peaceful, and mentally clear." }
-  ];
-
+export function MoodSelector({ onSelect }: MoodSelectorProps) {
   return (
-    <Panel className="mood-selector-tray">
-      <div className="panel-header" style={{ marginBottom: '16px' }}>
+    <section className="panel">
+      <div className="panel-header">
         <div>
-          <span className="section-label">Quick Actions</span>
-          <h3>Mood Shortcuts</h3>
+          <p className="section-label">Quick moods</p>
+          <h3>Start from a prompt</h3>
         </div>
-        <div className="status-pill">One-Tap Entry</div>
       </div>
-      
-      <div className="mood-chip-grid" style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', 
-        gap: '12px' 
-      }}>
+      <div className="chip-row">
         {moods.map((mood) => (
-          <button
-            key={mood.label}
-            className="chip mood-chip"
-            type="button"
-            onClick={() => onSelect(mood.text)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              padding: '14px',
-              fontSize: '0.92rem',
-              fontWeight: 600,
-              width: '100%',
-              justifyContent: 'center'
-            }}
-          >
-            <span style={{ fontSize: '1.4rem' }}>{mood.emoji}</span>
-            {mood.label}
+          <button className="chip" type="button" key={mood} onClick={() => onSelect(mood)}>
+            {mood}
           </button>
         ))}
       </div>
-      
-      <p className="small-note" style={{ marginTop: '16px', textAlign: 'center' }}>
-        Select a mood to pre-fill your check-in and trigger immediate analysis.
-      </p>
-    </Panel>
+    </section>
   );
-};
+}

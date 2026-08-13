@@ -4,7 +4,15 @@
   "private": true,
   "description": "SafeSpace.ai prototype with a lightweight webcam emotion-processing backend",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node server.js",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "frontend:preview": "npm --prefix frontend run preview",
+    "pipeline:dev": "npm --prefix backend run dev",
+    "pipeline:build": "npm --prefix backend run build",
+    "pipeline:test": "npm --prefix backend run test",
+    "pipeline:type-check": "npm --prefix backend run type-check"
   },
   "dependencies": {
     "cors": "^2.8.6",

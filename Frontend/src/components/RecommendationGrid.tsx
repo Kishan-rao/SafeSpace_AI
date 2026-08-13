@@ -1,34 +1,27 @@
-import { Panel } from './Panel';
+import type { Recommendation } from '../utils/analyzeText';
 
-export interface Recommendation {
-  tag: string;
-  title: string;
-  text: string;
-}
-
-interface RecommendationGridProps {
+type RecommendationGridProps = {
   recommendations: Recommendation[];
-}
+};
 
 export function RecommendationGrid({ recommendations }: RecommendationGridProps) {
   return (
-    <Panel className="recommendations-panel">
+    <section className="panel recommendations-panel">
       <div className="panel-header">
         <div>
-          <p className="section-label">Step 4</p>
-          <h3>Personalized Calming Recommendations</h3>
+          <p className="section-label">Next steps</p>
+          <h3>Calming recommendations</h3>
         </div>
       </div>
-
       <div className="recommendation-grid">
-        {recommendations.map((item, idx) => (
-          <article className="recommendation-card" key={idx}>
-            <span className="tag">{item.tag}</span>
-            <strong>{item.title}</strong>
-            <p>{item.text}</p>
+        {recommendations.map((recommendation) => (
+          <article className="recommendation-card" key={recommendation.title}>
+            <span className="tag">{recommendation.tag}</span>
+            <strong>{recommendation.title}</strong>
+            <p>{recommendation.text}</p>
           </article>
         ))}
       </div>
-    </Panel>
+    </section>
   );
 }

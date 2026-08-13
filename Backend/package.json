@@ -2,12 +2,12 @@
   "name": "emotional-intelligence-pipeline",
   "version": "1.0.0",
   "description": "AI-powered emotional intelligence pipeline for mental well-being support",
-  "type": "module",
-  "main": "dist/index.js",
+  "type": "commonjs",
+  "main": "dist/ai/index.js",
   "scripts": {
     "dev": "tsx src/ai/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "build": "tsc && node scripts/mark-dist-esm.cjs",
+    "start": "npm run build && node dist/ai/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "type-check": "tsc --noEmit"

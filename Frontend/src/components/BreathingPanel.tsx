@@ -1,39 +1,32 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
-interface BreathingPanelProps {
+type BreathingPanelProps = {
   onClose: () => void;
-}
+};
 
 export function BreathingPanel({ onClose }: BreathingPanelProps) {
-  const [inhale, setInhale] = useState(true);
+  const [phase, setPhase] = useState<'inhale' | 'exhale'>('inhale');
 
   useEffect(() => {
-    // 4-second breathing cycle
-    const interval = setInterval(() => {
-      setInhale((prev) => !prev);
+    const timer = window.setInterval(() => {
+      setPhase((current) => (current === 'inhale' ? 'exhale' : 'inhale'));
     }, 4000);
 
-    return () => clearInterval(interval);
+    return () => window.clearInterval(timer);
   }, []);
 
   return (
-    <div className="breathing-overlay">
+    <div className="breathing-overlay" role="dialog" aria-modal="true" aria-label="Breathing reset">
       <div className="breathing-panel">
-        <button 
-          className="icon-button close-breathing" 
-          onClick={onClose} 
-          aria-label="Close"
-        >
-          <svg viewBox="0 0 24 24">
-            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-          </svg>
+        <button className="icon-button close-breathing" type="button" onClick={onClose} aria-label="Close breathing panel">
+          x
         </button>
-        
-        <div className="breathing-container">
-          <div className={`breathing-circle ${inhale ? 'inhale' : 'exhale'}`}>
-            <h2 className="breathing-text">{inhale ? 'Breathe In' : 'Breathe Out'}</h2>
-          </div>
+        <p className="section-label">Breathing reset</p>
+        <h3>{phase === 'inhale' ? 'Breathe in' : 'Breathe out'}</h3>
+        <div className={`breathing-circle ${phase}`}>
+          <p className="breathing-text">{phase === 'inhale' ? 'Inhale' : 'Exhale'}</p>
         </div>
+        <p className="hero-text">Follow the circle for a few slow rounds.</p>
       </div>
     </div>
   );

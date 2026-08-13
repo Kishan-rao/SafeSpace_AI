@@ -1,65 +1,34 @@
-import { Panel } from './Panel';
-
-interface EmotionCheckInProps {
+type EmotionCheckInProps = {
   value: string;
-  onChange: (val: string) => void;
+  onChange: (value: string) => void;
   onAnalyze: () => void;
-  onOpenWebcam?: () => void;
-}
+  onOpenWebcam: () => void;
+};
 
 export function EmotionCheckIn({ value, onChange, onAnalyze, onOpenWebcam }: EmotionCheckInProps) {
-  const chips = [
-    { label: 'Stressed', text: 'I feel drained, anxious, and mentally overloaded today.' },
-    { label: 'Low Mood', text: 'I feel disconnected, tired, and low on motivation.' },
-    { label: 'Need Focus', text: 'I feel okay overall, but I need help staying calm and focused.' }
-  ];
-
   return (
-    <Panel className="input-panel">
+    <section className="panel input-panel">
       <div className="panel-header">
         <div>
-          <p className="section-label">Step 1</p>
-          <h3>Emotion Check-In</h3>
+          <p className="section-label">Written check-in</p>
+          <h3>What feels true right now?</h3>
         </div>
-        <button 
-          className="icon-button" 
-          type="button" 
-          aria-label="Open webcam"
-          onClick={onOpenWebcam}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 4h6l1.2 2H20a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a2 2 0 0 1 2-2h3.8L9 4Zm3 14a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z" />
-          </svg>
-        </button>
       </div>
-
-      <label className="textarea-label" htmlFor="emotionInput">How are you feeling today?</label>
+      <label className="textarea-label" htmlFor="checkin-text">Your reflection</label>
       <textarea
-        id="emotionInput"
-        rows={8}
-        placeholder="Example: I’ve been overwhelmed with deadlines, not sleeping well, and I feel anxious even when I try to relax."
+        id="checkin-text"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="I have been feeling..."
       />
-
       <div className="toolbar">
-        <div className="chip-row">
-          {chips.map(chip => (
-            <button 
-              key={chip.label} 
-              className="chip" 
-              type="button"
-              onClick={() => onChange(chip.text)}
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
         <button className="primary-button" type="button" onClick={onAnalyze}>
-          Analyze Well-Being
+          Analyze check-in
+        </button>
+        <button className="secondary-button" type="button" onClick={onOpenWebcam}>
+          Start webcam
         </button>
       </div>
-
-    </Panel>
+    </section>
   );
 }

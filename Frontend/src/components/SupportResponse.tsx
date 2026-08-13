@@ -1,31 +1,25 @@
-import { Panel } from './Panel';
-
-interface SupportResponseProps {
+type SupportResponseProps = {
   response: string;
-}
+};
 
 export function SupportResponse({ response }: SupportResponseProps) {
   return (
-    <Panel className="support-panel">
+    <section className="panel support-panel">
       <div className="panel-header">
         <div>
-          <p className="section-label">Step 5</p>
-          <h3>Support Response</h3>
+          <p className="section-label">Support response</p>
+          <h3>Gentle reflection</h3>
         </div>
       </div>
-
       <div className="support-response">
-        <p>{response}</p>
+        {response.split('\n').filter(Boolean).map((line) => (
+          <p key={line}>{line}</p>
+        ))}
       </div>
-
       <div className="disclaimer">
-        <strong>Responsible AI note</strong>
-        <p>
-          This prototype is for emotional support and early awareness, not medical diagnosis. If
-          a user appears at risk, the product should clearly encourage professional or emergency
-          help pathways.
-        </p>
+        <strong>Not medical advice</strong>
+        <p>SafeSpace is a supportive prototype. If you might be in immediate danger, contact local emergency services or a trusted person right now.</p>
       </div>
-    </Panel>
+    </section>
   );
 }
